@@ -1,17 +1,30 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
-    "inlineSourceMap": true,
-    "allowSyntheticDefaultImports": true,
-    "inlineSources": true,
     "module": "ESNext",
-    "target": "es5",
+    "target": "ES2024",
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "exactOptionalPropertyTypes": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "verbatimModuleSyntax": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "allowSyntheticDefaultImports": true,
     "allowJs": true,
-    "noImplicitAny": true,
-    "moduleResolution": "node",
-    "importHelpers": true,
-    "lib": ["dom", "es5", "scripthost", "es2015"],
-    "strict": true
+    "checkJs": true,
+    "types": ["node"],
+    "lib": ["ES2022", "DOM"],
+    "inlineSourceMap": true,
+    "inlineSources": true
   },
-  "include": ["**/*.ts"]
+  "include": ["src/**/*.ts", "*.mjs"]
 }
