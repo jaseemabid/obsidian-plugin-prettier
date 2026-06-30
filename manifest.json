@@ -6,6 +6,5 @@
   "description": "Opinionated formatting for your notes.",
   "isDesktopOnly": false,
   "minAppVersion": "1.12.0",
-  "version": "0.1.1",
-  "js": "main.js"
+  "version": "0.1.1"
 }
