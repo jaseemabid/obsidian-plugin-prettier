@@ -100,7 +100,10 @@ const fixListItemIndent = (text: string): string => {
 
 // Internal Obsidian command registry — not part of the public API
 interface AppCommands {
-  commands?: Record<string, { callback?: () => void }>;
+  commands?: Record<
+    string,
+    { checkCallback?: (checking: boolean) => boolean | undefined }
+  >;
 }
 
 export default class PrettierPlugin extends Plugin {
@@ -129,21 +132,36 @@ export default class PrettierPlugin extends Plugin {
 
     this.addSettingTab(new PrettierFormatSettingsTab(this.app, this));
 
-    const appCommands: AppCommands | undefined = (
-      this.app as unknown as { commands?: AppCommands }
-    ).commands;
-    const saveCommandDefinition = appCommands?.commands?.["editor:save-file"];
-    const save = saveCommandDefinition?.callback;
+    // Patch Obsidian's internal "editor:save-file" checkCallback to run the
+    // formatter after save, and restore it when the plugin unloads.
+    const saveCommand = (this.app as unknown as { commands?: AppCommands })
+      .commands?.commands?.["editor:save-file"];
+    const originalSave = saveCommand?.checkCallback;
 
-    if (saveCommandDefinition && typeof save === "function") {
-      saveCommandDefinition.callback = () => {
-        if (this.settings.formatOnSave) {
-          const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-          if (!view) return;
+    if (!saveCommand || typeof originalSave !== "function") {
+      return;
+    }
+
+    saveCommand.checkCallback = (checking: boolean) => {
+      if (checking) {
+        return originalSave(checking);
+      }
+
+      originalSave(checking);
+
+      if (this.settings.formatOnSave) {
+        const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+        if (view) {
           void this.format("all", view.editor);
         }
-      };
-    }
+      }
+
+      return undefined;
+    };
+
+    this.register(() => {
+      saveCommand.checkCallback = originalSave;
+    });
   }
 
   private getPrettierSettings = () => {
